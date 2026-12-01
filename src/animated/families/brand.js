@@ -7,7 +7,7 @@ export default {
     '.cl-brand .cl-main{opacity:0}' +
     '.cl-brand.cl-label .cl-main,.cl-brand.cl-direction .cl-main{opacity:1}' +
     '.cl-brand.cl-label .cl-pointer,.cl-brand.cl-direction .cl-pointer{opacity:0}' +
-    '.cl-brand.cl-hover .cl-pointer:not([data-has-hover]){scale:1.15}',
+    '.cl-brand.cl-hover .cl-pointer:not([data-has-hover]){scale:1.3;filter:drop-shadow(0 0 5px var(--cl-accent))}',
   behaviour: (options) => {
     const b = options.brand;
     if (!b || typeof b.src !== 'string' || !b.src) {

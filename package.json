@@ -1,6 +1,6 @@
 {
   "name": "glint-cursors",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Glint: static and animated website cursors, with accessible fallbacks.",
   "repository": "github:prem-thatikonda29/glint",

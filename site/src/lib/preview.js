@@ -2,39 +2,38 @@
 // from the library, scoped to a preview element; only one runs at a time.
 import { canUseCursor, loadCursor } from 'glint-cursors/animated';
 import { generateFromFamily } from 'glint-cursors/static/browser';
+import { createPreviewController } from './preview-controller.js';
 
 /** Writes scoped Static CSS for `entry` into a <style> element. Throws on invalid options. */
 export function staticPreviewCss(entry, { variant = 'light', accent, scopeSelector }) {
   return generateFromFamily(entry, { variant, accent, scope: scopeSelector, output: 'inline' }).css;
 }
 
-let active = null; // { el, cursor }
-let token = 0;
+const controller = createPreviewController(loadCursor);
+export const PREVIEW_FRAME_MONITOR = Object.freeze({ threshold: 100, windowMs: 2000 });
 
 export const animatedPreviewSupported = () => canUseCursor();
 
 /** Starts an Animated cursor scoped to `el`, stopping any other preview first. */
-export async function startAnimated(el, options) {
-  stopAnimated();
-  const mine = ++token;
-  let cursor = null;
+export async function startAnimated(el, options, initialEvent) {
+  // Preview cards should tolerate low-refresh displays and brief page load jank.
+  let point = initialEvent && { x: initialEvent.clientX, y: initialEvent.clientY, pointerType: initialEvent.pointerType };
+  const track = (event) => { point = { x: event.clientX, y: event.clientY, pointerType: event.pointerType }; };
+  if (initialEvent) el.addEventListener('pointermove', track);
   try {
-    cursor = await loadCursor({ ...options, scope: el });
-  } catch (err) {
-    console.warn(err);
-    return null;
+    const cursor = await controller.start(el, { frameMonitor: PREVIEW_FRAME_MONITOR, ...options });
+    if (cursor && point && el.matches(':hover')) {
+      const target = document.elementFromPoint(point.x, point.y);
+      if (target && el.contains(target)) {
+        target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: point.pointerType, clientX: point.x, clientY: point.y }));
+      }
+    }
+    return cursor;
+  } finally {
+    if (initialEvent) el.removeEventListener('pointermove', track);
   }
-  if (mine !== token) {
-    cursor?.destroy();
-    return null;
-  }
-  active = { el, cursor };
-  return cursor;
 }
 
 export function stopAnimated(el) {
-  if (el && active?.el !== el) return;
-  token++;
-  active?.cursor?.destroy();
-  active = null;
+  controller.stop(el);
 }

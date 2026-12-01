@@ -116,7 +116,7 @@ const heroCss = generateFromFamily(catalog.cursors.find((c) => c.id === 'bold-ar
   if (animatedPreviewSupported()) {
     document.querySelectorAll<HTMLElement>('[data-try="animated"]').forEach((el) => {
       el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') startAnimated(el, { family: el.dataset.family });
+        if (e.pointerType === 'mouse') startAnimated(el, { family: el.dataset.family }, e);
       });
       el.addEventListener('pointerleave', () => stopAnimated(el));
     });

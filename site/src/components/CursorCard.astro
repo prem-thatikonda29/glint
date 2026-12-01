@@ -22,7 +22,7 @@ const blurb = isStatic ? entry.notes : entry.summary;
     ) : (
       <AnimatedGlyph id={entry.id} />
     )}
-    {tryable && <span class="try-hint" data-cursor="hover" data-cursor-label={isStatic ? undefined : 'Open'}>Hover to try</span>}
+    {tryable && <span class="try-hint" data-cursor="hover" data-cursor-label={entry.id === 'arrow-chip' ? 'Open' : undefined}>Hover to try</span>}
   </div>
   <div class="meta">
     <h3><a href={`/cursors/${entry.slug}/`}>{entry.name}</a></h3>
@@ -42,6 +42,8 @@ const blurb = isStatic ? entry.notes : entry.summary;
   .thumbs { display: flex; gap: 18px; }
   .thumbs img { width: 40px; height: 40px; }
   .thumbs img, .try :global(.glyph) { filter: invert(1); }
+  .try[data-try="animated"] :global(.glyph) { pointer-events: none; user-select: none; }
+  .try[data-try="animated"] .try-hint { cursor: pointer; user-select: none; }
   .try-hint { font-size: 12px; font-weight: 400; color: #b5b5b5; padding: 5px 8px; border-radius: var(--radius); border: 1px solid #555; }
   .meta { padding: 14px; display: flex; flex-direction: column; flex: 1; }
   .meta h3 { margin: 0 0 4px; font-size: 20px; }

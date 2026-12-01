@@ -7,7 +7,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('package metadata and release documentation are ready for packing', async () => {
   const pkg = JSON.parse(await read('package.json'));
   assert.notEqual(pkg.private, true);
-  assert.equal(pkg.version, '0.1.0');
+  assert.equal(pkg.version, '0.1.1');
   assert.equal(pkg.scripts.prepack, 'npm run build');
   assert.match(await read('README.md'), /npm install glint-cursors/);
   assert.match(await read('LICENSE'), /Permission is hereby granted, free of charge/);

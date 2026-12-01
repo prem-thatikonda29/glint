@@ -266,6 +266,12 @@ try {
   const gLag = offset(glow);
   await frames(40);
   check('Spotlight: the glow trails the dot, then settles (scoped)', !!glow && gLag > 5 && offset(glow) < 0.5, `${gLag.toFixed(1)}px → ${offset(glow).toFixed(2)}px`);
+  $('scoped-text').setAttribute('data-cursor', 'hover');
+  await move($('scoped-text'));
+  await wait(300);
+  const spotlightMain = getComputedStyle(rootEl().querySelector('.cl-main'));
+  check('Spotlight: hover has a distinct, visible ring', c.state === 'hover' && parseFloat(spotlightMain.width) >= 20 && spotlightMain.boxShadow !== 'none');
+  $('scoped-text').removeAttribute('data-cursor');
   c.destroy();
 
   const responsiveMediaStyle = document.createElement('style');
@@ -299,6 +305,13 @@ try {
   check('Brand: hover swaps to the hover image', img.getAttribute('src').includes('16a34a'));
   await move($('text'));
   check('…and back on idle', img.getAttribute('src').includes('e11d48'));
+  c.destroy();
+
+  c = createCursor({ family: fam.brand, brand: { src: svgSrc('#e11d48'), hotspot: [16, 16] } });
+  await move($('link'));
+  await wait(300);
+  const brandHover = getComputedStyle(rootEl().querySelector('img.cl-pointer'));
+  check('Brand: hover without a second image has a visible highlight', c.state === 'hover' && parseFloat(brandHover.scale) >= 1.3 && brandHover.filter !== 'none');
   c.destroy();
 
   // ---- label pill and direction arrow fit in every family ----

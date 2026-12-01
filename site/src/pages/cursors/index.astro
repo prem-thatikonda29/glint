@@ -128,7 +128,7 @@ const packs = catalog.packs.filter((p) => p.set === 'static');
         const family = el.dataset.family!;
         const opts: Record<string, unknown> = { family };
         if (family === 'brand') opts.brand = { src: '/brand-cursor.svg', hotspot: [16, 16], size: 32 };
-        startAnimated(el, opts);
+        startAnimated(el, opts, e);
       });
       el.addEventListener('pointerleave', () => stopAnimated(el));
     });
