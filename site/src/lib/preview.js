@@ -1,7 +1,7 @@
 // Live previews. Static: the generated CSS, scoped to a preview element. Animated: a real cursor
 // from the library, scoped to a preview element; only one runs at a time.
-import { canUseCursor, loadCursor } from 'cursor-library/animated';
-import { generateFromFamily } from 'cursor-library/static/browser';
+import { canUseCursor, loadCursor } from 'glint-cursors/animated';
+import { generateFromFamily } from 'glint-cursors/static/browser';
 
 /** Writes scoped Static CSS for `entry` into a <style> element. Throws on invalid options. */
 export function staticPreviewCss(entry, { variant = 'light', accent, scopeSelector }) {

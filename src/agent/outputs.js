@@ -34,7 +34,7 @@ export function llmsTxt(catalog, product) {
 
 > ${s.length} static cursors (generated CSS and SVG, no JavaScript) and ${a.length} animated cursors. The animated runtime loads when the primary pointer is fine, hover-capable and allowed by accessibility settings. Test native cursor states with your site's CSS.
 
-The npm package is not published yet. Until it is, use a gallery download or install from a local copy.
+Install the npm package \`${product.package}\` once it is available, or use a gallery download.
 
 Rules for agents: ask what kind of site it is before installing; keep the cursor out of ${AVOID.slice(0, 3).join(', ')}; always offer a scope; never use \`*\` or \`!important\` for cursors.
 

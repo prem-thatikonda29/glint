@@ -1,5 +1,5 @@
 {
-  "name": "cursor-library",
+  "name": "glint-cursors",
   "version": "0.1.0",
   "private": false,
   "description": "Glint: static and animated website cursors, with accessible fallbacks.",

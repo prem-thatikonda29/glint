@@ -1,8 +1,8 @@
 // Browser-side: turns a catalog entry plus the customiser's options into files and a zip.
 // Uses the library's own generator and prompt builder, so downloads match `cursor-static` output.
 import { strToU8, zipSync } from 'fflate';
-import { agentPrompt, autoScriptTag, loadOptionsSource, resolveOptions } from 'cursor-library/agent';
-import { generateFromFamily } from 'cursor-library/static/browser';
+import { agentPrompt, autoScriptTag, loadOptionsSource, resolveOptions } from 'glint-cursors/agent';
+import { generateFromFamily } from 'glint-cursors/static/browser';
 
 const MTIME = new Date('2026-01-01T00:00:00Z');
 

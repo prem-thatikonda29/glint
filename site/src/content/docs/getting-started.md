@@ -31,7 +31,7 @@ Browse the [gallery](/cursors/), hover a card to try it, and open the one you li
 
 ## 3. Install
 
-The npm package is not published yet. Until it is, use a gallery download or install the package from a local copy.
+Install the npm package once it is available, or download a cursor from the gallery.
 
 - Static: [plain HTML](/docs/static-html/), [React](/docs/static-react/), [Next.js](/docs/static-nextjs/)
 - Animated: [plain HTML](/docs/animated-html/), [React](/docs/animated-react/), [Next.js](/docs/animated-nextjs/)

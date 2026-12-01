@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { catalog, product } from '../lib/data.js';
-import { genericPrompt } from 'cursor-library/agent';
+import { genericPrompt } from 'glint-cursors/agent';
 const prompt = genericPrompt(catalog, product);
 const skillZip = `/agent/${product.package}-skill.zip`;
 ---

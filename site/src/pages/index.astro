@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CursorCard from '../components/CursorCard.astro';
 import { catalog, product, statics, animated } from '../lib/data.js';
-import { generateFromFamily } from 'cursor-library/static/browser';
+import { generateFromFamily } from 'glint-cursors/static/browser';
 
 const featuredIds = ['bold-arrow', 'dot', 'sketch-arrow', 'pixel-arrow', 'animated-morph', 'animated-dot-ring', 'animated-arrow-chip', 'animated-elastic'];
 const featured = featuredIds.map((s) => catalog.cursors.find((c) => c.slug === s)).filter(Boolean);

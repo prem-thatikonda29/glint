@@ -17,7 +17,7 @@ const animated = catalog.cursors.filter((c) => c.set === 'animated');
 
 test('product.json holds the project name in one place', () => {
   assert.equal(product.name, 'Glint');
-  assert.equal(product.package, 'cursor-library');
+  assert.equal(product.package, 'glint-cursors');
   assert.deepEqual(catalog.product, { name: product.name, package: product.package });
 });
 
@@ -172,7 +172,7 @@ test('llms.txt, llms-full.txt and the skill cover every cursor and stay safe', (
     assert.ok(llms.includes(`/cursors/${c.slug}/`), `llms.txt misses ${c.slug}`);
     assert.ok(ref.includes(`(\`${c.id}\`)`), `catalog reference misses ${c.id}`);
   }
-  assert.match(skill, /^---\nname: cursor-library\ndescription: .+\n---\n/);
+  assert.match(skill, /^---\nname: glint-cursors\ndescription: .+\n---\n/);
   assert.match(skill, /What kind of site is this/);
   for (const [t, w] of [[skill, 'SKILL.md'], [full, 'llms-full.txt'], [genericPrompt(catalog, product), 'generic prompt']]) {
     assertNoUnsafeAdvice(t, w);
@@ -185,7 +185,7 @@ test('generated LLM guidance reflects loading, installation and lifecycle limita
   for (const text of [short, full]) {
     assert.doesNotMatch(text, /loads only on mouse devices|every other cursor stays native|every page's essentials/i);
     assert.match(text, /fine, hover-capable/);
-    assert.match(text, /not published yet/);
+    assert.match(text, /glint-cursors/);
   }
   assert.doesNotMatch(full, /Never import it at module top level|let cancelled = false/);
   assert.match(full, /safe to import during SSR/);

@@ -2,10 +2,10 @@
 
 Glint is a collection of static and animated website cursors. Static cursors use generated CSS and SVG; animated cursors add an optional JavaScript runtime.
 
-The npm package is not published yet. Once published, install it with:
+Once the release is available on npm, install it with:
 
 ```sh
-npm install cursor-library
+npm install glint-cursors
 ```
 
 ## Static cursor
@@ -23,7 +23,7 @@ Load `/cursors/bold-arrow-dark.css` in the document head. Adjust the scope to an
 Start the cursor in the browser after the scoped element exists, and destroy it during cleanup:
 
 ```js
-import { loadCursor } from 'cursor-library/animated';
+import { loadCursor } from 'glint-cursors/animated';
 
 const cursor = await loadCursor({ family: 'dot-ring', scope: '#hero' });
 // On cleanup:
