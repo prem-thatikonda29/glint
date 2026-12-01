@@ -1,0 +1,78 @@
+{
+  "morph": {
+    "title": "Morph",
+    "summary": "A dot that becomes a ring on hover. The default family, built into the runtime.",
+    "notes": "Labels show as a pill; directions as a round arrow badge.",
+    "options": []
+  },
+  "dot-ring": {
+    "title": "Dot & ring",
+    "summary": "An exact dot with a ring that trails behind it and grows on hover.",
+    "notes": "In enhance mode it is only the trailing ring around the native pointer.",
+    "options": []
+  },
+  "elastic": {
+    "title": "Elastic",
+    "summary": "Like dot & ring, but the ring follows on a spring: a small overshoot, then it settles.",
+    "notes": "Under reduced motion or on a slow page the ring snaps to the pointer instead of springing.",
+    "options": []
+  },
+  "squish": {
+    "title": "Squish",
+    "summary": "A dot that stretches along the direction of movement and rounds out when it stops.",
+    "notes": "Frame-rate independent. Under reduced motion or on a slow page it stays a plain dot.",
+    "options": []
+  },
+  "blob": {
+    "title": "Blob",
+    "summary": "A dot that swells into a wobbly ring on hover with an elastic overshoot. CSS only.",
+    "notes": "No per-frame work beyond position.",
+    "options": []
+  },
+  "spotlight": {
+    "title": "Spotlight",
+    "summary": "A dot with a soft accent glow that trails it. Meant for one section.",
+    "notes": "Pass a scope: the PRD allows a single section-scoped spotlight. Decorative only; no blend modes.",
+    "options": [],
+    "recommendedScope": "#hero"
+  },
+  "arrow-chip": {
+    "title": "Arrow & chip",
+    "summary": "A real arrow pointer with a label chip that sits beside it, never covering the target.",
+    "notes": "Hotspot is the arrow tip (4, 4).",
+    "options": []
+  },
+  "brand": {
+    "title": "Brand image",
+    "summary": "Your own image as the pointer, with labels and direction arrows still available.",
+    "notes": "Rendered as an <img>, so a supplied SVG can't run script. Size 8–64 px.",
+    "options": [
+      {
+        "name": "brand.src",
+        "type": "url",
+        "required": true,
+        "description": "Image URL for the pointer."
+      },
+      {
+        "name": "brand.hotspot",
+        "type": "[x, y]",
+        "default": [
+          0,
+          0
+        ],
+        "description": "Click point inside the image, in pixels."
+      },
+      {
+        "name": "brand.size",
+        "type": "integer",
+        "default": 32,
+        "description": "Rendered size in pixels (8–64)."
+      },
+      {
+        "name": "brand.hoverSrc",
+        "type": "url",
+        "description": "Optional image to swap to on hover."
+      }
+    ]
+  }
+}

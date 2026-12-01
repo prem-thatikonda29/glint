@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { catalog, product } from '../lib/data.js';
+import { genericPrompt } from 'cursor-library/agent';
+const prompt = genericPrompt(catalog, product);
+const skillZip = `/agent/${product.package}-skill.zip`;
+---
+<Base title="Agents" description={`Use ${product.name} with Claude Code, Cursor and other coding agents.`}>
+  <div class="wrap narrow">
+    <header class="page-head">
+      <h1>Use it with a coding agent</h1>
+      <p class="lede">Three ways to hand {product.name} to Claude Code, Cursor or any other coding agent. All of them ask what kind of site it is first, keep the cursor out of checkout, forms, dashboards and admin areas, always offer a scope, and never use <code>*</code> or <code>!important</code>.</p>
+    </header>
+
+    <section aria-labelledby="per-cursor">
+      <h2 id="per-cursor">1. A prompt for one cursor</h2>
+      <p>Every <a href="/cursors/">cursor page</a> has a <strong>Copy agent prompt</strong> button. The prompt carries the variant, colour, scope and install route you picked, with the exact install steps for that cursor. This is the most precise option.</p>
+    </section>
+
+    <section aria-labelledby="generic">
+      <h2 id="generic">2. A general prompt</h2>
+      <p>Lets the agent pick a set and cursor with you.</p>
+      <div class="code"><pre class="prompt"><code id="generic-prompt">{prompt}</code></pre><button type="button" class="btn small copy" id="copy-generic">Copy</button></div>
+    </section>
+
+    <section aria-labelledby="skill">
+      <h2 id="skill">3. The agent skill</h2>
+      <p>A <code>SKILL.md</code> with the workflow and safeguards, plus <code>reference/catalog.md</code> with install steps for all {catalog.cursors.length} cursors. Unzip it into your agent's skills folder (for Claude Code: <code>~/.claude/skills/</code> or <code>.claude/skills/</code> in a project).</p>
+      <p><a class="btn primary" href={skillZip} download>Download the skill (.zip)</a></p>
+    </section>
+
+    <section aria-labelledby="llms">
+      <h2 id="llms">llms.txt</h2>
+      <p><a href="/llms.txt">/llms.txt</a> lists the docs and every cursor. <a href="/llms-full.txt">/llms-full.txt</a> adds the general prompt and every cursor's install steps in one file. <a href="/catalog.json">/catalog.json</a> has the machine-readable catalog.</p>
+    </section>
+  </div>
+</Base>
+<style>
+  .narrow { max-width: 820px; }
+  .page-head { padding: 40px 0 0; }
+  .lede { font-size: 18px; color: var(--muted); }
+  .code { position: relative; }
+  .code .copy { position: absolute; top: 8px; right: 8px; }
+  pre.prompt { white-space: pre-wrap; max-height: 460px; padding-right: 76px; }
+</style>
+<script>
+  import { copyText } from '../lib/customise.js';
+  const b = document.getElementById('copy-generic')!;
+  b.addEventListener('click', () => copyText(document.getElementById('generic-prompt')!.textContent!, b));
+</script>

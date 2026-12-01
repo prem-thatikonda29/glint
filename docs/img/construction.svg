@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="415" viewBox="0 0 180 83" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <defs>
+    <path id="arrow" d="M4 4L4 21L8 17.3L10.8 23.3L13.6 22.1L10.9 16.2L16 16.2Z"/>
+    <g id="arrowKey"><use href="#arrow" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/></g>
+    <g id="arrowFill"><use href="#arrow" fill="#111111"/></g>
+    <g id="ringKey"><circle cx="16" cy="16" r="7" fill="none" stroke="#FFFFFF" stroke-width="6"/></g>
+    <g id="ringFill"><circle cx="16" cy="16" r="7" fill="none" stroke="#111111" stroke-width="2"/></g>
+  </defs>
+
+  <rect width="180" height="83" fill="#FFFFFF"/>
+
+  <!-- Row 1: solid shape -->
+  <g transform="translate(2 2)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#arrowKey"/>
+  </g>
+  <g transform="translate(38 2)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#arrowFill"/>
+  </g>
+  <g transform="translate(74 2)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#arrowKey"/><use href="#arrowFill"/>
+  </g>
+  <g transform="translate(110 2)">
+    <rect width="32" height="32" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.15"/>
+    <use href="#arrowKey"/><use href="#arrowFill"/>
+  </g>
+  <g transform="translate(146 2)">
+    <rect width="32" height="32" fill="#000000"/>
+    <use href="#arrowKey"/><use href="#arrowFill"/>
+  </g>
+
+  <g font-size="1.6" font-weight="600" fill="#111827">
+    <text x="2" y="37.2">1 · Keyline layer</text>
+    <text x="38" y="37.2">2 · Fill layer</text>
+    <text x="74" y="37.2">3 · Combined</text>
+    <text x="110" y="37.2">On white</text>
+    <text x="146" y="37.2">On black</text>
+  </g>
+  <g font-size="1.3" fill="#4B5563">
+    <text x="2" y="39.6">Solid: shape + 4 px stroke, round join</text>
+    <text x="38" y="39.6">Same path, no stroke</text>
+    <text x="74" y="39.6">2 px keyline outside the fill</text>
+    <text x="110" y="39.6">Light variant</text>
+    <text x="146" y="39.6">Light variant</text>
+  </g>
+
+  <!-- Row 2: stroked shape -->
+  <g transform="translate(2 44)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#ringKey"/>
+  </g>
+  <g transform="translate(38 44)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#ringFill"/>
+  </g>
+  <g transform="translate(74 44)">
+    <rect width="32" height="32" fill="#808080"/>
+    <use href="#ringKey"/><use href="#ringFill"/>
+  </g>
+  <g transform="translate(110 44)">
+    <rect width="32" height="32" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="0.15"/>
+    <use href="#ringKey"/><use href="#ringFill"/>
+  </g>
+  <g transform="translate(146 44)">
+    <rect width="32" height="32" fill="#000000"/>
+    <use href="#ringKey"/><use href="#ringFill"/>
+  </g>
+
+  <g font-size="1.3" fill="#4B5563">
+    <text x="2" y="79.2">Stroked: path at line width + 4 px</text>
+    <text x="38" y="79.2">Same path, 2 px line</text>
+    <text x="74" y="79.2">6 px visible band</text>
+    <text x="110" y="79.2">Light variant</text>
+    <text x="146" y="79.2">Light variant</text>
+  </g>
+</svg>

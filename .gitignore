@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.claude/
+.impeccable/
+site/public/catalog.json
+site/public/llms.txt
+site/public/llms-full.txt
+site/public/agent/
+site/public/lib/
+site/public/docs-img/

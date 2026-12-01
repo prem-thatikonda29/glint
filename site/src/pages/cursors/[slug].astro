@@ -1,0 +1,447 @@
+---
+import Base from '../../layouts/Base.astro';
+import AnimatedGlyph from '../../components/AnimatedGlyph.astro';
+import { catalog, packLabel, product, thumb } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return catalog.cursors.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const isStatic = entry.set === 'static';
+const blurb = isStatic ? entry.notes : entry.summary;
+const defaultScope = entry.recommendedScope ?? 'html';
+const idx = catalog.cursors.findIndex((c) => c.slug === entry.slug);
+const prev = catalog.cursors[(idx - 1 + catalog.cursors.length) % catalog.cursors.length];
+const next = catalog.cursors[(idx + 1) % catalog.cursors.length];
+const pageData = JSON.stringify({ entry, product: { name: product.name, package: product.package } });
+---
+<Base title={`${entry.name} cursor`} description={blurb}>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/cursors/">Cursors</a> <span aria-hidden="true">/</span> <span aria-current="page">{entry.name}</span></nav>
+    <header class="head">
+      <div>
+        <h1>{entry.name}</h1>
+        <p class="lede">{blurb}</p>
+        <p class="tags">
+          <span class={`badge ${entry.set}`}>{isStatic ? 'Static: CSS and SVG, no JavaScript' : 'Animated: small module, mouse devices only'}</span>
+          {isStatic && <a class="badge" href={`/cursors/?pack=${entry.pack}`}>{packLabel(entry.pack)}</a>}
+        </p>
+      </div>
+      <div class="art" aria-hidden="true">
+        {isStatic ? (
+          <>
+            <figure><img src={thumb(entry.states.normal.svg)} width="64" height="64" alt="" /><figcaption>Normal</figcaption></figure>
+            <figure><img src={thumb(entry.states.hover.svg)} width="64" height="64" alt="" /><figcaption>Hover</figcaption></figure>
+          </>
+        ) : <AnimatedGlyph id={entry.id} />}
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="play-col" aria-labelledby="play-title">
+        <h2 id="play-title" class="visually-hidden">Playground</h2>
+        <p class="hint muted" id="play-hint">Move your mouse over the panels. {isStatic ? 'The preview uses the exact CSS you download.' : 'This is the real cursor, scoped to these panels.'}</p>
+        <div class="playground" id="playground">
+          {['light', 'dark'].map((theme) => (
+            <div class={`panel ${theme}`} id={`play-${theme}`}>
+              <p class="panel-label">{theme === 'light' ? 'Light page' : 'Dark page'}</p>
+              <p class="sample-h">Sample heading</p>
+              <p>Paragraph text, with <a href="#playground">a link</a> in it.</p>
+              <p class="controls">
+                <button type="button">Button</button>
+                <button type="button" disabled>Disabled</button>
+                <select aria-label={`Sample select (${theme})`}><option>Select</option><option>Two</option></select>
+              </p>
+              <p class="controls">
+                <input type="text" aria-label={`Sample text field (${theme})`} placeholder="Text fields keep the I-beam" />
+                <label><input type="checkbox" /> Checkbox</label>
+              </p>
+              {!isStatic && (
+                <div class="tiles">
+                  <div class="tile" data-cursor-label="View">Label "View"</div>
+                  <div class="tile" data-cursor-direction="left">Arrow left</div>
+                  <div class="tile" data-cursor-direction="right">Arrow right</div>
+                </div>
+              )}
+              <div class="tile native" data-cursor="native">data-cursor="native" keeps the native cursor</div>
+            </div>
+          ))}
+        </div>
+        <p class="muted small" id="no-mouse" hidden>Animated cursors switch off without a mouse, in high-contrast or forced-colours mode and with "increase contrast", so there's nothing to preview here. You can still customise and download.</p>
+      </section>
+
+      <aside class="custom card" aria-labelledby="custom-title">
+        <h2 id="custom-title">Customise</h2>
+        <form id="custom" novalidate>
+          <fieldset>
+            <legend>Variant</legend>
+            <div class="seg">
+              <label><input type="radio" name="variant" value="light" checked /> Light</label>
+              <label><input type="radio" name="variant" value="dark" /> Dark</label>
+              <label><input type="radio" name="variant" value="accent" /> Accent</label>
+            </div>
+            <p class="help muted" id="variant-help">Light: dark fill for light pages. Dark: light fill for dark pages.</p>
+          </fieldset>
+
+          <div class="field">
+            <label for="accent-text">Accent colour</label>
+            <div class="accent-row">
+              <input type="color" id="accent-color" value={catalog.defaultAccent} aria-label="Pick accent colour" />
+              <input type="text" id="accent-text" value={catalog.defaultAccent} spellcheck="false" autocomplete="off" aria-describedby="accent-msg" />
+            </div>
+            <p class="help" id="accent-msg" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="scope">Scope</label>
+            <input type="text" id="scope" value={defaultScope} spellcheck="false" autocomplete="off" aria-describedby="scope-msg" />
+            <p class="help muted" id="scope-msg" aria-live="polite">A CSS selector. <code>html</code> is the whole window; use something like <code>#hero</code> to keep it to one section.</p>
+          </div>
+
+          {isStatic ? (
+            <fieldset>
+              <legend>Files</legend>
+              <label class="opt"><input type="radio" name="output" value="files" checked /> CSS + 2 SVG files</label>
+              <label class="opt"><input type="radio" name="output" value="inline" /> One CSS file (SVGs inlined)</label>
+            </fieldset>
+          ) : (
+            <fieldset>
+              <legend>Mode</legend>
+              <label class="opt"><input type="radio" name="mode" value="replace" checked /> Replace the pointer</label>
+              <label class="opt"><input type="radio" name="mode" value="enhance" /> Enhance (keep the native pointer)</label>
+            </fieldset>
+          )}
+
+          {entry.id === 'brand' && (
+            <fieldset>
+              <legend>Brand image</legend>
+              <div class="field"><label for="brand-src">Image URL</label><input type="text" id="brand-src" value="/brand-cursor.svg" spellcheck="false" /></div>
+              <div class="brand-row">
+                <div class="field"><label for="brand-x">Hotspot x</label><input type="number" id="brand-x" min="0" max="64" value="16" /></div>
+                <div class="field"><label for="brand-y">Hotspot y</label><input type="number" id="brand-y" min="0" max="64" value="16" /></div>
+                <div class="field"><label for="brand-size">Size</label><input type="number" id="brand-size" min="8" max="64" value="32" /></div>
+              </div>
+            </fieldset>
+          )}
+
+          <fieldset>
+            <legend>Install with</legend>
+            <div class="seg">
+              <label><input type="radio" name="via" value="files" checked /> Downloaded files</label>
+              <label><input type="radio" name="via" value="npm" /> npm</label>
+            </div>
+          </fieldset>
+        </form>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="download">Download zip</button>
+          <button type="button" class="btn" id="copy-prompt">Copy agent prompt</button>
+        </div>
+        <p class="help" id="action-msg" role="status"></p>
+      </aside>
+    </div>
+
+    <section aria-labelledby="install-title">
+      <h2 id="install-title">Install</h2>
+      <div id="install-files">
+        {isStatic ? (
+          <p>Put the files from the zip in your public folder (for example <code>public/cursors/</code>) and add this to the <code>&lt;head&gt;</code>:</p>
+        ) : (
+          <p>Copy the zip's <code>cursor/</code> folder into your public folder so it's served at <code>/cursor/</code>, then add:</p>
+        )}
+        <div class="code"><pre><code id="snippet-files"></code></pre><button type="button" class="btn small copy" data-copy="snippet-files">Copy</button></div>
+      </div>
+      <div id="install-npm" hidden>
+        <div class="code"><pre><code id="snippet-npm"></code></pre><button type="button" class="btn small copy" data-copy="snippet-npm">Copy</button></div>
+      </div>
+      {isStatic && (
+        <details class="css-out">
+          <summary>Generated CSS</summary>
+          <div class="code"><pre><code id="css-out"></code></pre><button type="button" class="btn small copy" data-copy="css-out">Copy CSS</button></div>
+        </details>
+      )}
+      <details>
+        <summary>Agent prompt</summary>
+        <p class="muted small">Paste this into Claude Code, Cursor or another coding agent. It reflects the options above.</p>
+        <div class="code"><pre class="prompt"><code id="prompt-out"></code></pre></div>
+      </details>
+    </section>
+
+    <section class="facts grid-2" aria-label="Details">
+      <div>
+        <h2>Details</h2>
+        <dl>
+          {isStatic ? (
+            <>
+              <dt>Size</dt><dd>32 × 32 px SVG, scales with the OS pointer size</dd>
+              <dt>Hotspot</dt><dd>Normal {entry.states.normal.hotspot.join(', ')} · Hover {entry.states.hover.hotspot.join(', ')}</dd>
+              <dt>Pack</dt><dd>{packLabel(entry.pack)}</dd>
+              <dt>JavaScript</dt><dd>None</dd>
+            </>
+          ) : (
+            <>
+              <dt>Import</dt><dd><code>{product.package}/animated/families/{entry.id}</code> (loaded on demand by <code>loadCursor</code>)</dd>
+              <dt>Modes</dt><dd>Replace (default) or enhance</dd>
+              <dt>Notes</dt><dd>{entry.notes}</dd>
+              {entry.options.length > 0 && <><dt>Options</dt><dd>{entry.options.map((o) => <div><code>{o.name}</code>: {o.description}</div>)}</dd></>}
+            </>
+          )}
+        </dl>
+      </div>
+      <div>
+        <h2>Accessibility</h2>
+        <ul class="a11y">
+          <li>Only normal and hover change; text, not-allowed, zoom and every other cursor stay native.</li>
+          <li>Switches off on touch, in forced-colours / high-contrast mode and with "increase contrast".</li>
+          {isStatic ? <li>Plain text shows this cursor instead of the I-beam (a known tradeoff).</li> : <li>Hidden during keyboard navigation; follows without easing under "reduce motion"; steps down on slow pages.</li>}
+          <li>Keep it out of checkout, forms, dashboards and admin areas. <a href="/docs/accessibility/">Where not to use</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="More cursors">
+      <a href={`/cursors/${prev.slug}/`}>← {prev.name}</a>
+      <a href={`/cursors/${next.slug}/`}>{next.name} →</a>
+    </nav>
+  </div>
+  <script type="application/json" id="page-data" set:html={pageData}></script>
+  <style is:inline id="preview-css"></style>
+</Base>
+
+<style>
+  .crumbs { font-size: 14px; padding-top: 24px; color: var(--muted); }
+  .crumbs a { color: var(--muted); }
+  .head { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 0 20px; }
+  .lede { font-size: 18px; color: var(--muted); margin: 0 0 12px; max-width: 60ch; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+  .tags a.badge { text-decoration: none; }
+  .art { display: flex; gap: 20px; padding: 16px 20px; background: #fafaf8; border-radius: var(--radius); border: 1px solid var(--line); color: #16161a; }
+  .art figure { margin: 0; text-align: center; font-size: 12px; color: #5d5d66; }
+  .art img { width: 64px; height: 64px; display: block; }
+  .layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .hint { font-size: 14px; margin: 0 0 10px; }
+  .playground { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; border-radius: var(--radius); }
+  @media (max-width: 640px) { .playground { grid-template-columns: 1fr; } }
+  .panel { padding: 20px; border-radius: var(--radius); border: 1px solid var(--line); min-height: 340px; font-size: 15px; }
+  .panel.light { background: #fafaf8; color: #16161a; }
+  .panel.dark { background: #16161a; color: #ececef; border-color: #2f2f37; }
+  .panel.light a { color: #303030; }
+  .panel.dark a { color: #e0e0e0; }
+  .panel-label { font: 600 12px/1 var(--font); text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.6; margin: 0 0 12px; }
+  .sample-h { font-size: 20px; font-weight: 500; margin: 0 0 6px; }
+  .panel p { margin: 0 0 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .panel button, .panel select, .panel input[type="text"] { font: 14px/1.2 var(--font); padding: 7px 10px; border-radius: var(--radius); border: 1px solid #8886; background: transparent; color: inherit; width: auto; }
+  .panel input[type="text"] { flex: 1; min-width: 140px; }
+  .panel.dark select option { color: #111; }
+  .tiles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tile { padding: 14px 12px; border-radius: var(--radius); background: #8881; border: 1px dashed #8886; font-size: 13px; }
+  .tile.native { background: transparent; }
+  .small { font-size: 14px; }
+  .custom { padding: 18px; position: sticky; top: 16px; }
+  .custom h2 { margin: 0 0 12px; font-size: 18px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend, .field > label { font-weight: 600; font-size: 14px; margin-bottom: 6px; display: block; padding: 0; }
+  .field { margin-bottom: 14px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: var(--radius); padding: 3px; gap: 3px; }
+  .seg label { flex: 1; text-align: center; font-size: 14px; padding: 6px 4px; border-radius: var(--radius); cursor: pointer; position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg label:has(input:checked) { background: var(--text); color: var(--bg); font-weight: 600; }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .opt { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+  .help { font-size: 13px; margin: 6px 0 0; line-height: 1.45; }
+  .help.error { color: var(--warn); }
+  .help.ok { color: var(--ok); }
+  .accent-row { display: flex; gap: 8px; }
+  .accent-row input[type="color"] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); flex: none; }
+  .brand-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .actions { display: grid; gap: 8px; margin-top: 4px; }
+  .code { position: relative; }
+  .code .copy { position: absolute; top: 8px; right: 8px; }
+  .code pre { padding-right: 76px; }
+  pre.prompt { max-height: 420px; white-space: pre-wrap; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  .facts dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; }
+  .a11y { padding-left: 18px; margin: 0; font-size: 15px; }
+  .a11y li { margin-bottom: 6px; }
+  .pager { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+</style>
+
+<script>
+  import { DEFAULT_ACCENT, MIN_CONTRAST, contrastRatio, normalizeHex, validateScope, variantColors } from 'cursor-library/static/browser';
+  import { agentPrompt, autoScriptTag, loadOptionsSource, resolveOptions, staticCommand } from 'cursor-library/agent';
+  import { animatedFiles, copyText, saveBytes, staticFiles, zip, zipName } from '../../lib/customise.js';
+  import { animatedPreviewSupported, startAnimated, staticPreviewCss, stopAnimated } from '../../lib/preview.js';
+
+  const { entry, product } = JSON.parse(document.getElementById('page-data')!.textContent!);
+  const isStatic = entry.set === 'static';
+  const form = document.getElementById('custom') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id) as any;
+  const accentColor = $('accent-color');
+  const accentText = $('accent-text');
+  const previewStyle = $('preview-css');
+  let current: { opts: any; valid: boolean } = { opts: {}, valid: true };
+
+  function readForm() {
+    const fd = new FormData(form);
+    const opts: any = {
+      variant: fd.get('variant'),
+      accent: accentText.value.trim(),
+      scope: $('scope').value.trim() || 'html',
+      via: fd.get('via'),
+    };
+    if (isStatic) opts.output = fd.get('output');
+    else opts.mode = fd.get('mode');
+    if (entry.id === 'brand') {
+      opts.brand = {
+        src: $('brand-src').value.trim() || '/brand-cursor.svg',
+        hotspot: [Number($('brand-x').value) || 0, Number($('brand-y').value) || 0],
+        size: Number($('brand-size').value) || 32,
+      };
+    }
+    return opts;
+  }
+
+  function setMsg(el: HTMLElement, text: string, kind: 'error' | 'ok' | '' = '') {
+    el.textContent = text;
+    el.className = `help${kind ? ` ${kind}` : ' muted'}`;
+  }
+
+  function validate(opts: any) {
+    let ok = true;
+    // Accent
+    const accentMsg = $('accent-msg');
+    try {
+      const hex = normalizeHex(opts.accent);
+      accentColor.value = hex.toLowerCase();
+      if (opts.variant === 'accent') {
+        const c = variantColors('accent', hex);
+        const r = contrastRatio(c.fill, c.keyline);
+        setMsg(accentMsg, `${r.toFixed(1)}:1 against its ${c.keyline === '#FFFFFF' ? 'white' : 'black'} keyline (needs ${MIN_CONTRAST}:1).`, 'ok');
+      } else {
+        setMsg(accentMsg, 'Colours small accent details. Pick the Accent variant to fill the whole cursor.');
+      }
+      accentText.removeAttribute('aria-invalid');
+    } catch (err: any) {
+      ok = false;
+      accentText.setAttribute('aria-invalid', 'true');
+      setMsg(accentMsg, String(err.message).replace(/^\[cursor-library\] /, ''), 'error');
+    }
+    // Scope
+    const scopeMsg = $('scope-msg');
+    try {
+      validateScope(opts.scope);
+      document.querySelector(opts.scope.replace(/^html$/, ':root')); // must parse as a selector
+      $('scope').removeAttribute('aria-invalid');
+      scopeMsg.innerHTML = opts.scope === 'html'
+        ? 'A CSS selector. <code>html</code> is the whole window; use something like <code>#hero</code> to keep it to one section.'
+        : `The cursor applies only inside <code></code>.`;
+      if (opts.scope !== 'html') scopeMsg.querySelector('code').textContent = opts.scope;
+      scopeMsg.className = 'help muted';
+    } catch (err: any) {
+      ok = false;
+      $('scope').setAttribute('aria-invalid', 'true');
+      setMsg(scopeMsg, err instanceof DOMException ? `"${opts.scope}" isn't a valid CSS selector.` : err.message, 'error');
+    }
+    return ok;
+  }
+
+  function render() {
+    const opts = readForm();
+    const valid = validate(opts);
+    current = { opts, valid };
+    $('download').disabled = !valid;
+    $('copy-prompt').disabled = !valid;
+    $('install-files').hidden = opts.via !== 'files';
+    $('install-npm').hidden = opts.via !== 'npm';
+    $('variant-help').textContent =
+      opts.variant === 'accent' ? 'Accent: the whole cursor in your colour, with a contrasting keyline.' :
+      opts.variant === 'dark' ? 'Dark: light fill with a dark keyline, for dark pages.' :
+      'Light: dark fill with a light keyline, for light pages.';
+    if (!valid) return;
+    const o = resolveOptions(entry, opts);
+
+    if (isStatic) {
+      const css = `${entry.id}-${o.variant}.css`;
+      $('snippet-files').textContent = `<link rel="stylesheet" href="/cursors/${css}">`;
+      $('snippet-npm').textContent = `npm install --save-dev ${product.package}\nmkdir -p public/cursors && ${staticCommand(entry, o, product)}\n\n<!-- in <head> -->\n<link rel="stylesheet" href="/cursors/${css}">`;
+      $('css-out').textContent = staticFiles(entry, o, product).gen.css;
+      // Preview: the same rules, scoped to the two panels.
+      previewStyle.textContent = staticPreviewCss(entry, { variant: o.variant, accent: o.accent, scopeSelector: '#play-light, #play-dark' });
+    } else {
+      $('snippet-files').textContent = autoScriptTag(entry, o);
+      $('snippet-npm').textContent = `npm install ${product.package}\n\nimport { loadCursor } from '${product.package}/animated';\nconst cursor = await loadCursor(${loadOptionsSource(entry, o)}); // null on touch devices\n// on unmount: cursor?.destroy();`;
+      restartAnimated(o);
+    }
+    $('prompt-out').textContent = agentPrompt(entry, opts, product);
+  }
+
+  // Animated preview: one real cursor scoped to the playground; recreated when options change.
+  let restartTimer = 0;
+  function restartAnimated(o: any) {
+    if (!animatedPreviewSupported()) {
+      $('no-mouse').hidden = false;
+      $('play-hint').hidden = true;
+      return;
+    }
+    clearTimeout(restartTimer);
+    restartTimer = window.setTimeout(() => {
+      startAnimated($('playground'), { family: entry.id, variant: o.variant, accent: o.accent, mode: o.mode, brand: o.brand ?? undefined });
+    }, 120);
+  }
+  window.addEventListener('pagehide', () => stopAnimated());
+
+  accentColor.addEventListener('input', () => {
+    accentText.value = accentColor.value.toUpperCase();
+    render();
+  });
+  form.addEventListener('input', (e) => {
+    if (e.target !== accentColor) render();
+  });
+  form.addEventListener('change', (e) => {
+    if (e.target !== accentColor) render();
+  });
+
+  $('copy-prompt').addEventListener('click', (e: any) => {
+    if (!current.valid) return;
+    copyText(agentPrompt(entry, current.opts, product), e.currentTarget);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', () => copyText($(b.dataset.copy!).textContent, b)),
+  );
+
+  $('download').addEventListener('click', async () => {
+    if (!current.valid) return;
+    const msg = $('action-msg');
+    const o = resolveOptions(entry, current.opts);
+    try {
+      let files: Record<string, string>;
+      if (isStatic) {
+        files = staticFiles(entry, current.opts, product).files;
+      } else {
+        msg.textContent = 'Preparing…';
+        const manifest = await fetch('/lib/animated/manifest.json').then((r) => r.json());
+        const fetchText = async (f: string) => {
+          const r = await fetch(`/lib/animated/${f}`);
+          if (!r.ok) throw new Error(`Couldn't fetch ${f} (${r.status}).`);
+          return r.text();
+        };
+        files = (await animatedFiles(entry, current.opts, product, manifest, fetchText)).files;
+      }
+      const name = zipName(entry, o);
+      saveBytes(zip(files), name);
+      msg.className = 'help ok';
+      msg.textContent = `Downloaded ${name}: ${Object.keys(files).length} files.`;
+    } catch (err: any) {
+      msg.className = 'help error';
+      msg.textContent = err.message;
+    }
+  });
+
+  render();
+</script>

@@ -1,0 +1,55 @@
+---
+import AnimatedGlyph from './AnimatedGlyph.astro';
+import { packLabel, thumb } from '../lib/data.js';
+interface Props { entry: any; tryable?: boolean }
+const { entry, tryable = true } = Astro.props;
+const isStatic = entry.set === 'static';
+const blurb = isStatic ? entry.notes : entry.summary;
+---
+<article class="cursor-card card" data-set={entry.set} data-pack={entry.pack} data-search={`${entry.name} ${entry.id} ${entry.pack} ${blurb}`.toLowerCase()}>
+  <div
+    class="try"
+    id={`try-${entry.slug}`}
+    data-try={tryable ? entry.set : undefined}
+    data-family={isStatic ? undefined : entry.id}
+    data-scope-default={entry.recommendedScope ?? undefined}
+  >
+    {isStatic ? (
+      <span class="thumbs" aria-hidden="true">
+        <img src={thumb(entry.states.normal.svg)} width="40" height="40" alt="" />
+        <img src={thumb(entry.states.hover.svg)} width="40" height="40" alt="" />
+      </span>
+    ) : (
+      <AnimatedGlyph id={entry.id} />
+    )}
+    {tryable && <span class="try-hint" data-cursor="hover" data-cursor-label={isStatic ? undefined : 'Open'}>Hover to try</span>}
+  </div>
+  <div class="meta">
+    <h3><a href={`/cursors/${entry.slug}/`}>{entry.name}</a></h3>
+    <p class="muted">{blurb}</p>
+    <p class="tags"><span class={`badge ${entry.set}`}>{isStatic ? 'Static' : 'Animated'}</span>{isStatic && <span class="badge">{packLabel(entry.pack)}</span>}</p>
+  </div>
+</article>
+
+<style>
+  .cursor-card { display: flex; flex-direction: column; overflow: hidden; position: relative; transition: background-color .18s ease; }
+  .cursor-card:hover { background: #242424; }
+  .cursor-card:hover .try { background: #292929; }
+  .try {
+    position: relative; display: grid; place-items: center; gap: 8px; min-height: 148px; padding: 20px;
+    background: #202020; color: #e5e5e5; border-bottom: 1px solid var(--line);
+  }
+  .thumbs { display: flex; gap: 18px; }
+  .thumbs img { width: 40px; height: 40px; }
+  .thumbs img, .try :global(.glyph) { filter: invert(1); }
+  .try-hint { font-size: 12px; font-weight: 400; color: #b5b5b5; padding: 5px 8px; border-radius: var(--radius); border: 1px solid #555; }
+  .meta { padding: 14px; display: flex; flex-direction: column; flex: 1; }
+  .meta h3 { margin: 0 0 4px; font-size: 20px; }
+  .meta h3 a { color: var(--text); text-decoration: none; }
+  .meta h3 a::after { content: ""; position: absolute; inset: 148px 0 0 0; } /* whole lower card is the link */
+  .meta h3 a:hover { text-decoration: underline; }
+  .meta p { margin: 0; font-size: 14px; line-height: 1.45; }
+  .meta .tags { margin-top: auto; padding-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .cursor-card:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .cursor-card[hidden] { display: none; }
+</style>

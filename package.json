@@ -1,0 +1,54 @@
+{
+  "name": "cursor-library",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Glint: static and animated website cursors, with accessible fallbacks.",
+  "repository": "github:prem-thatikonda29/glint",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./static": "./src/static/index.js",
+    "./static/browser": "./src/static/generate.js",
+    "./animated": "./src/animated/index.js",
+    "./animated/cursor": "./src/animated/cursor.js",
+    "./animated/auto": "./src/animated/auto.js",
+    "./preference": "./src/animated/preference.js",
+    "./animated/families/*": "./src/animated/families/*.js",
+    "./agent": "./src/agent/prompt.js",
+    "./catalog.json": "./dist/catalog.json",
+    "./product.json": "./product.json"
+  },
+  "bin": {
+    "cursor-static": "./bin/cursor-static.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "art/families",
+    "dist",
+    "product.json"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepack": "npm run build",
+    "build:static": "node scripts/build-static.mjs",
+    "build:cascade": "node scripts/build-cascade-test.mjs",
+    "art": "python3 art/_tools/draw_families.py && python3 art/_tools/build_preview.py",
+    "serve": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "build:animated": "node scripts/build-animated.mjs",
+    "build": "npm run build:static && npm run build:animated && npm run build:catalog && npm run build:agent",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "build:agent": "node scripts/build-agent.mjs",
+    "site:install": "npm --prefix site install",
+    "site:dev": "npm run build && npm --prefix site run dev",
+    "site:build": "npm run build && npm --prefix site run build && node scripts/check-links.mjs site/dist",
+    "site:preview": "npm --prefix site run preview"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "fflate": "0.8.2"
+  }
+}

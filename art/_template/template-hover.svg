@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Hover: same hotspot (16 16), grows from 12px to 24px visible. -->
+  <circle cx="16" cy="16" r="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="16" cy="16" r="10" fill="#111111"/>
+</svg>

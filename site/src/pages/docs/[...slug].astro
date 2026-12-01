@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+
+const GROUPS = ['Start', 'Static', 'Animated', 'Guides', 'Reference', 'Contributing'];
+const { doc } = Astro.props;
+const all = (await getCollection('docs')).sort((a, b) => GROUPS.indexOf(a.data.group) - GROUPS.indexOf(b.data.group) || a.data.order - b.data.order);
+const { Content, headings } = await render(doc);
+const i = all.findIndex((d) => d.id === doc.id);
+const prev = all[i - 1];
+const next = all[i + 1];
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={doc.data.title} description={doc.data.description}>
+  <div class="wrap docs">
+    <nav class="side" aria-label="Docs">
+      {GROUPS.map((g) => {
+        const items = all.filter((d) => d.data.group === g);
+        return items.length > 0 && (
+          <div class="group">
+            <p class="group-title">{g}</p>
+            <ul>{items.map((d) => <li><a href={`/docs/${d.id}/`} aria-current={d.id === doc.id ? 'page' : undefined}>{d.data.title}</a></li>)}</ul>
+          </div>
+        );
+      })}
+    </nav>
+    <article class="prose">
+      <p class="eyebrow">{doc.data.group}</p>
+      <h1>{doc.data.title}</h1>
+      <p class="lede">{doc.data.description}</p>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="On this page">
+          <p>On this page</p>
+          <ul>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </nav>
+      )}
+      <Content />
+      <nav class="pager" aria-label="Previous and next">
+        {prev ? <a href={`/docs/${prev.id}/`}>← {prev.data.title}</a> : <span />}
+        {next ? <a href={`/docs/${next.id}/`}>{next.data.title} →</a> : <span />}
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-top: 32px; }
+  @media (max-width: 820px) { .docs { grid-template-columns: 1fr; gap: 16px; } .side { border-bottom: 1px solid var(--line); padding-bottom: 12px; } }
+  .side { font-size: 14px; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+  @media (max-width: 820px) { .side { position: static; max-height: none; } }
+  .group-title { font-weight: 500; font-size: 12px; color: var(--muted); margin: 18px 0 6px; }
+  .group:first-child .group-title { margin-top: 0; }
+  .side ul { list-style: none; margin: 0; padding: 0; }
+  .side a { display: block; padding: 4px 8px; border-radius: var(--radius); color: var(--text); text-decoration: none; }
+  .side a:hover { background: var(--surface-2); }
+  .side a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .prose { max-width: 760px; min-width: 0; }
+  .eyebrow { font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 4px; }
+  .lede { font-size: 18px; color: var(--muted); margin-top: 0; }
+  .toc { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; font-size: 14px; margin: 20px 0; }
+  .toc p { margin: 0 0 6px; font-weight: 600; }
+  .toc ul { margin: 0; padding-left: 18px; columns: 2; }
+  @media (max-width: 600px) { .toc ul { columns: 1; } }
+  .prose :global(pre) { margin: 16px 0; }
+  .prose :global(table) { border-collapse: collapse; width: 100%; font-size: 15px; margin: 16px 0; display: block; overflow-x: auto; }
+  .prose :global(th), .prose :global(td) { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .prose :global(th) { font-weight: 600; }
+  .prose :global(img) { background: #fff; border-radius: var(--radius); border: 1px solid var(--line); }
+  .prose :global(blockquote) { margin: 16px 0; border: 1px solid var(--line); background: var(--accent-soft); padding: 4px 16px; border-radius: var(--radius); }
+  .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
+</style>

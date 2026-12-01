@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import CursorCard from '../components/CursorCard.astro';
+import { catalog, product, statics, animated } from '../lib/data.js';
+import { generateFromFamily } from 'cursor-library/static/browser';
+
+const featuredIds = ['bold-arrow', 'dot', 'sketch-arrow', 'pixel-arrow', 'animated-morph', 'animated-dot-ring', 'animated-arrow-chip', 'animated-elastic'];
+const featured = featuredIds.map((s) => catalog.cursors.find((c) => c.slug === s)).filter(Boolean);
+const previewCss = featured
+  .filter((e) => e.set === 'static')
+  .map((e) => generateFromFamily(e, { variant: 'dark', scope: `#try-${e.slug}`, output: 'inline' }).css.replace(/^\/\*[\s\S]*?\*\/\n/, ''))
+  .join('\n');
+const heroCss = generateFromFamily(catalog.cursors.find((c) => c.id === 'bold-arrow'), { variant: 'dark', scope: '#hero-demo', output: 'inline' }).css;
+---
+<Base description="Browse and preview static and animated website cursors. Customise colours, choose where they appear, and download the files.">
+  <Fragment slot="head"><style is:inline set:html={previewCss + heroCss}></style></Fragment>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Custom cursors, built for the web.</h1>
+        <p class="lede">Preview {catalog.cursors.length} static and animated cursors, customise them, and add them to your site. Native cursors stay in place where they're needed.</p>
+        <p class="cta">
+          <a class="btn primary" href="/cursors/">Browse all {catalog.cursors.length} cursors</a>
+          <a class="btn" href="/docs/getting-started/">Read the docs</a>
+          <a class="btn" href="/agents/">Use with an agent</a>
+        </p>
+        <p class="muted">Before you install: <a href="/docs/accessibility/">Accessibility and where not to use</a></p>
+      </div>
+      <div class="hero-demo" id="hero-demo" aria-label="Try the Bold arrow cursor here">
+        <p class="label">Try it here</p>
+        <p>Plain text gets the arrow; <a href="/cursors/bold-arrow/">links</a> and <button type="button">buttons</button> get the hover cursor.</p>
+        <p><input type="text" placeholder="Text fields keep the text cursor" aria-label="Example text field" /></p>
+        <p><button type="button" disabled>Disabled stays native</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap featured-section" aria-labelledby="featured">
+    <div class="section-heading"><div><h2 id="featured">Explore the collection</h2><p class="muted">Hover over a preview with a mouse, or open a cursor to see its details.</p></div><a href="/cursors/">View all {catalog.cursors.length} cursors →</a></div>
+    <div class="cursor-grid">
+      {featured.map((e) => <CursorCard entry={e} />)}
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="choose">
+    <h2 id="choose">Choose a cursor type</h2>
+    <div class="grid-2 choice">
+      <div class="card pad">
+        <h3>Static <span class="badge">{statics.length} cursors</span></h3>
+        <p>Custom cursors made with CSS and SVG. Choose this for a lightweight cursor that switches between normal and hover states.</p>
+        <ul>
+          <li>CSS and SVG; no JavaScript</li>
+          <li>Light, dark, and custom-colour variants</li>
+          <li>Recommended for most sites</li>
+        </ul>
+        <a href="/cursors/?set=static">Browse Static cursors →</a>
+      </div>
+      <div class="card pad">
+        <h3>Animated <span class="badge animated">{animated.length} cursors</span></h3>
+        <p>Add a cursor that can follow movement, show a label, or point in a direction.</p>
+        <ul>
+          <li>Optional labels and directional cues</li>
+          <li>The cursor runtime loads only on devices with a fine, hover-capable pointer</li>
+          <li>Respects reduced-motion preferences</li>
+        </ul>
+        <a href="/cursors/?set=animated">Browse Animated cursors →</a>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="wrap" aria-labelledby="safe">
+    <h2 id="safe">Safe by default</h2>
+    <div class="grid-2">
+      <div><h3>Keeps native cursors where needed</h3><p>Devices without a fine, hover-capable pointer and visitors using forced colours or increased contrast get the native cursor. Animated cursors also respect reduced motion and hide during keyboard navigation.</p></div>
+      <div><h3>Designed to respect your CSS</h3><p>Static cursors avoid broad cursor overrides. Disabled controls keep their cursor, and <code>data-cursor="native"</code> opts any element out.</p></div>
+      <div><h3>Limit cursors to one section</h3><p>Choose a scope when you download, so you can keep the cursor to a hero section and away from checkout, forms, dashboards and admin pages. <a href="/docs/accessibility/">Where not to use it</a></p></div>
+      <div><h3>Works with coding agents</h3><p>Each cursor has a copyable prompt that asks about your site and includes safeguards. There's also an <a href="/agents/">agent skill</a> and <a href="/llms.txt">llms.txt</a>.</p></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { border-bottom: 1px solid var(--line); padding: 48px 0; }
+  .hero-grid { display: grid; gap: 48px; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } }
+
+  .hero h1 { font-size: clamp(2.25rem, 4vw, 3.25rem); max-width: 19ch; letter-spacing: -.025em; }
+  .lede { font-size: 16px; color: var(--muted); max-width: 48ch; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+  .hero-demo { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: 14px; }
+  .hero-demo a { color: var(--text); }
+  .hero-demo .label { font: 500 12px/1 var(--font); color: var(--muted); margin-top: 0; }
+  .hero-demo button, .hero-demo input { font: 14px/1.2 var(--font); padding: 7px 10px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+  .hero-demo button:disabled { cursor: not-allowed; }
+  .hero-demo input { width: 100%; }
+  .pad { padding: 22px; }
+  .choice h3 { margin-top: 0; display: flex; gap: 10px; align-items: center; }
+  .choice ul { padding-left: 18px; color: var(--muted); }
+  .cursor-grid { display: grid; gap: 0; border-top: 1px dashed var(--line); border-left: 1px dashed var(--line); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .cursor-grid :global(.cursor-card) { border: 0; border-right: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+
+  .cursor-grid :global(.cursor-card:focus-within) { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+  .featured-section { padding-top: 18px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .section-heading h2 { margin-bottom: 4px; }
+  .section-heading p { margin: 0; }
+  .section-heading a { white-space: nowrap; }
+  @media (max-width: 900px) { .cursor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .hero { padding: 40px 0; } .hero-grid { gap: 28px; } .section-heading { align-items: start; flex-direction: column; } }
+  @media (max-width: 480px) { .cursor-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { animatedPreviewSupported, startAnimated, stopAnimated } from '../lib/preview.js';
+  if (animatedPreviewSupported()) {
+    document.querySelectorAll<HTMLElement>('[data-try="animated"]').forEach((el) => {
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') startAnimated(el, { family: el.dataset.family });
+      });
+      el.addEventListener('pointerleave', () => stopAnimated(el));
+    });
+  } else {
+    document.querySelectorAll<HTMLElement>('[data-try="animated"] .try-hint').forEach((h) => (h.textContent = 'Needs a mouse'));
+  }
+</script>

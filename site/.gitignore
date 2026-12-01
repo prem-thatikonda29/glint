@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+# Copied from the root build by scripts/sync.mjs
+public/catalog.json
+public/llms.txt
+public/llms-full.txt
+public/agent/
+public/lib/
+public/docs-img/

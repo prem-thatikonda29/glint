@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animated Cursors</title>
+<script>
+  // Apply a visitor's saved "use default cursor" choice before anything paints.
+  try { if (localStorage.getItem('cursor-library:native') === '1') document.documentElement.setAttribute('data-cursor', 'native'); } catch (e) {}
+</script>
+<style>
+:root {
+  --bg: #F5F4F0; --surface: #FFFFFF; --ink: #17181C; --muted: #62666F; --line: #E3E1DA; --accent: #2F6BFF;
+}
+:root[data-page="dark"] {
+  --bg: #121316; --surface: #1C1D21; --ink: #ECECEE; --muted: #9A9DA6; --line: #2C2E33;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; transition: background-color .2s, color .2s; }
+main { max-width: 1040px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.02em; margin: 0 0 8px; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0 0 28px; }
+.controls { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 28px; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; align-items: center; }
+legend { float: left; margin-right: 8px; font-size: 13px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg label { padding: 6px 12px; font-size: 13px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg input:checked + span { font-weight: 600; }
+.seg label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.status { margin-left: auto; font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-height: 150px; display: flex; flex-direction: column; gap: 10px; }
+.tile h2 { font-size: 15px; margin: 0; }
+.tile p { margin: 0; color: var(--muted); font-size: 13px; }
+.tile .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+a { color: var(--accent); }
+button.btn { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button.btn:disabled { opacity: .5; cursor: not-allowed; }
+.media { height: 120px; border-radius: 10px; background: linear-gradient(135deg, #C9D6FF, #E2E2E2); display: grid; place-items: center; color: #3B4252; font-size: 13px; }
+:root[data-page="dark"] .media { background: linear-gradient(135deg, #2B3A67, #1F2430); color: #C8CDD8; }
+.carousel { display: grid; grid-template-columns: 1fr 1fr; height: 120px; border-radius: 10px; overflow: hidden; }
+.carousel div { display: grid; place-items: center; font-size: 13px; color: var(--muted); background: var(--bg); }
+.carousel div + div { border-left: 1px solid var(--line); }
+input[type="text"], textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; }
+.zoom { cursor: zoom-in; }
+.pref { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.note { margin-top: 28px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Animated cursors</h1>
+  <p class="lede">Move around. The cursor grows on links and buttons, shows a label on media, points on carousels, and steps aside wherever the page has its own cursor: text fields, zoom, disabled controls.</p>
+
+  <form class="controls" id="controls">
+    <fieldset><legend>Family</legend>
+      <div class="seg">
+        <label><input type="radio" name="family" value="morph" checked><span>Morph</span></label>
+        <label><input type="radio" name="family" value="dot-ring"><span>Dot + ring</span></label>
+        <label><input type="radio" name="family" value="elastic"><span>Elastic</span></label>
+        <label><input type="radio" name="family" value="squish"><span>Squish</span></label>
+        <label><input type="radio" name="family" value="blob"><span>Blob</span></label>
+        <label><input type="radio" name="family" value="spotlight"><span>Spotlight</span></label>
+        <label><input type="radio" name="family" value="arrow-chip"><span>Arrow + chip</span></label>
+        <label><input type="radio" name="family" value="brand"><span>Brand</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Mode</legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="replace" checked><span>Replace</span></label>
+        <label><input type="radio" name="mode" value="enhance"><span>Enhance</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Colour</legend>
+      <div class="seg">
+        <label><input type="radio" name="variant" value="light" checked><span>Light</span></label>
+        <label><input type="radio" name="variant" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="variant" value="accent"><span>Accent</span></label>
+      </div>
+    </fieldset>
+    <label class="pref"><input type="checkbox" id="native-pref"> Use default cursor</label>
+    <span class="status" id="status" aria-live="polite">loading…</span>
+  </form>
+
+  <div class="grid">
+    <section class="tile">
+      <h2>Links and buttons</h2>
+      <p>Hover state. Read <a href="#">the guide</a> or <a href="#">the changelog</a>.</p>
+      <div class="row"><button class="btn" type="button">Primary</button><button class="btn" type="button">Secondary</button><button class="btn" type="button" disabled>Disabled</button></div>
+    </section>
+    <section class="tile">
+      <h2>Labels on media</h2>
+      <div class="media" data-cursor-label="Play" role="button" tabindex="0" aria-label="Play video">Video</div>
+    </section>
+    <section class="tile">
+      <h2>Project card</h2>
+      <div class="media" data-cursor-label="View project" role="link" tabindex="0" aria-label="View project">Case study</div>
+    </section>
+    <section class="tile">
+      <h2>Carousel</h2>
+      <div class="carousel">
+        <div data-cursor-direction="left" role="button" tabindex="0" aria-label="Previous slide">Previous</div>
+        <div data-cursor-direction="right" role="button" tabindex="0" aria-label="Next slide">Next</div>
+      </div>
+    </section>
+    <section class="tile">
+      <h2>Form fields keep the I-beam</h2>
+      <input type="text" placeholder="Type here" aria-label="Sample text field">
+      <p>The custom cursor steps aside over text fields.</p>
+    </section>
+    <section class="tile">
+      <h2>Site cursors survive</h2>
+      <div class="media zoom">zoom-in image</div>
+    </section>
+    <section class="tile" data-cursor="native">
+      <h2>Opted out</h2>
+      <p>This tile has <code>data-cursor="native"</code>. <a href="#">Links here</a> use the system cursor.</p>
+    </section>
+  </div>
+
+  <p class="note">Labels and arrows only repeat what the page already says (every label target has an accessible name). Keyboard users never see the custom cursor: it hides on any key press. On touch devices nothing is downloaded.</p>
+</main>
+
+<script type="module">
+import { loadCursor, setNativePreference, getNativePreference } from '../src/animated/index.js';
+
+const form = document.getElementById('controls');
+const status = document.getElementById('status');
+const pref = document.getElementById('native-pref');
+let cursor = null;
+
+// An original demo mark for the brand family: a rounded square with a notch. Hotspot at its tip.
+const mark = (fill) => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">` +
+  `<path d="M4 4h16a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" fill="#fff"/>` +
+  `<path d="M6.5 6.5h13a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-7a6 6 0 0 1-6-6z" fill="${fill}"/></svg>`);
+
+function settings() {
+  const data = new FormData(form);
+  const s = { family: data.get('family'), mode: data.get('mode'), variant: data.get('variant') };
+  if (s.family === 'brand') s.brand = { src: mark('#17181C'), hoverSrc: mark('#2F6BFF'), hotspot: [4, 4] };
+  return s;
+}
+
+async function start() {
+  cursor?.destroy();
+  const s = settings();
+  document.documentElement.dataset.page = s.variant === 'dark' ? 'dark' : 'light';
+  cursor = await loadCursor(s);
+  status.textContent = cursor ? `${s.family} · ${cursor.mode}` : 'not loaded (touch, high contrast or forced colours)';
+}
+
+form.addEventListener('change', (e) => {
+  if (e.target === pref) return;
+  start();
+});
+pref.checked = getNativePreference();
+pref.addEventListener('change', () => setNativePreference(pref.checked));
+document.addEventListener('cursorlibrary:stepdown', (e) => {
+  status.textContent = e.detail.level >= 2 ? 'page too slow: native cursor restored' : 'page slow: smoothing off';
+});
+start();
+</script>
+</body>
+</html>

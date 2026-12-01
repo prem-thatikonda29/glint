@@ -1,0 +1,7 @@
+{
+  "name": "Glint",
+  "package": "cursor-library",
+  "tagline": "Safe-by-default website cursors for people and their coding agents.",
+  "repository": "https://github.com/prem-thatikonda29/glint",
+  "license": "MIT"
+}

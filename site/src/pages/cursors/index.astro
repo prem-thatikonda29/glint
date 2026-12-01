@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import CursorCard from '../../components/CursorCard.astro';
+import { catalog, statics } from '../../lib/data.js';
+import { generateFromFamily } from 'cursor-library/static/browser';
+
+// Each Static card previews the real generated CSS, scoped to that card.
+const previewCss = statics
+  .map((e) => generateFromFamily(e, { variant: 'dark', scope: `#try-${e.slug}`, output: 'inline' }).css.replace(/^\/\*[\s\S]*?\*\/\n/, ''))
+  .join('\n');
+const total = catalog.cursors.length;
+const sets = [
+  ['all', 'All', total],
+  ['static', 'Static', statics.length],
+  ['animated', 'Animated', total - statics.length],
+];
+const packs = catalog.packs.filter((p) => p.set === 'static');
+---
+<Base title="Cursors" description={`All ${total} cursors, live. Hover any card to try it.`}>
+  <Fragment slot="head"><style is:inline set:html={previewCss}></style></Fragment>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Cursors</h1>
+      <p class="muted">All {total} cursors. Hover a card's preview to try the real cursor; open one to pick colours, scope and download.</p>
+    </header>
+
+    <form class="filters" role="search" aria-label="Filter cursors" onsubmit="return false">
+      <div class="row" role="group" aria-label="Set">
+        {sets.map(([id, label, n]) => <button type="button" class="chip" data-set-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>{label} <span>{n}</span></button>)}
+      </div>
+      <div class="row" role="group" aria-label="Pack">
+        <button type="button" class="chip" data-pack-filter="all" aria-pressed="true">Any pack</button>
+        {packs.map((p) => <button type="button" class="chip" data-pack-filter={p.id} aria-pressed="false" title={p.note}>{p.label} <span>{p.count}</span></button>)}
+      </div>
+      <label class="search"><span class="visually-hidden">Search cursors</span><input type="search" id="q" placeholder="Search by name or shape" autocomplete="off" /></label>
+    </form>
+    <p class="count muted" id="count" aria-live="polite">Showing {total} of {total}</p>
+
+    <div class="cursor-grid" id="grid">
+      {catalog.cursors.map((e) => <CursorCard entry={e} />)}
+    </div>
+    <p class="empty muted" id="empty" hidden>No cursors match. <button type="button" class="btn small" id="reset">Clear filters</button></p>
+  </div>
+</Base>
+
+<style>
+  .page-head { padding: 40px 0 8px; }
+  .filters { display: grid; gap: 12px; margin: 24px 0 16px; padding: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .search { max-width: 360px; }
+  .count { font-size: 14px; margin: 8px 0 16px; }
+  .cursor-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+</style>
+
+<script>
+  import { animatedPreviewSupported, startAnimated, stopAnimated } from '../../lib/preview.js';
+
+  const cards = [...document.querySelectorAll<HTMLElement>('.cursor-card')];
+  const q = document.getElementById('q') as HTMLInputElement;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const state = { set: 'all', pack: 'all', q: '' };
+
+  function readUrl() {
+    const p = new URLSearchParams(location.search);
+    state.set = p.get('set') ?? 'all';
+    state.pack = p.get('pack') ?? 'all';
+    state.q = p.get('q') ?? '';
+    q.value = state.q;
+  }
+  function writeUrl() {
+    const p = new URLSearchParams();
+    if (state.set !== 'all') p.set('set', state.set);
+    if (state.pack !== 'all') p.set('pack', state.pack);
+    if (state.q) p.set('q', state.q);
+    const s = p.toString();
+    history.replaceState(null, '', s ? `?${s}` : location.pathname);
+  }
+  function apply() {
+    // A pack is a Static grouping: picking one implies the Static set.
+    if (state.pack !== 'all' && state.set === 'animated') state.set = 'static';
+    document.querySelectorAll<HTMLButtonElement>('[data-set-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setFilter === state.set)));
+    document.querySelectorAll<HTMLButtonElement>('[data-pack-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.packFilter === state.pack)));
+    const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const c of cards) {
+      const ok =
+        (state.set === 'all' || c.dataset.set === state.set) &&
+        (state.pack === 'all' || c.dataset.pack === state.pack) &&
+        words.every((w) => c.dataset.search!.includes(w));
+      c.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = `Showing ${shown} of ${cards.length}`;
+    empty.hidden = shown > 0;
+    writeUrl();
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-set-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.set = b.dataset.setFilter!;
+      if (state.set === 'animated') state.pack = 'all';
+      apply();
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-pack-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.pack = b.dataset.packFilter!;
+      apply();
+    }),
+  );
+  q.addEventListener('input', () => {
+    state.q = q.value.trim();
+    apply();
+  });
+  document.getElementById('reset')!.addEventListener('click', () => {
+    Object.assign(state, { set: 'all', pack: 'all', q: '' });
+    q.value = '';
+    apply();
+  });
+  readUrl();
+  apply();
+
+  // Animated previews: one real cursor at a time, scoped to the hovered card.
+  if (animatedPreviewSupported()) {
+    document.querySelectorAll<HTMLElement>('[data-try="animated"]').forEach((el) => {
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const family = el.dataset.family!;
+        const opts: Record<string, unknown> = { family };
+        if (family === 'brand') opts.brand = { src: '/brand-cursor.svg', hotspot: [16, 16], size: 32 };
+        startAnimated(el, opts);
+      });
+      el.addEventListener('pointerleave', () => stopAnimated(el));
+    });
+  } else {
+    document.querySelectorAll<HTMLElement>('[data-try="animated"] .try-hint').forEach((h) => (h.textContent = 'Needs a mouse'));
+  }
+</script>

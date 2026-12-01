@@ -1,0 +1,11 @@
+{
+  "id": "template",
+  "name": "Template dot",
+  "set": "static",
+  "archetype": "centered",
+  "corner": "round",
+  "states": {
+    "normal": { "hotspot": [16, 16] },
+    "hover":  { "hotspot": [16, 16] }
+  }
+}

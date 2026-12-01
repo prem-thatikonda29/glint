@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascade Test</title>
+<link rel="stylesheet" href="cursors/bold-arrow-light.css">
+<style>
+/* A typical site stylesheet, loaded AFTER the cursor CSS (worst case). */
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+[aria-disabled="true"] { cursor: not-allowed; }
+.zoom { cursor: zoom-in; }
+.busy { cursor: wait; }
+.help-link { cursor: help; }
+
+/* Page chrome */
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #fafaf9; color: #18181b; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+#summary { font-weight: 600; margin: 8px 0 16px; }
+.warn { background: #fef3c7; padding: 8px 12px; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+td, th { border-bottom: 1px solid #e4e4e7; padding: 6px 8px; text-align: left; vertical-align: middle; }
+td.got { font-family: ui-monospace, monospace; font-size: 12px; color: #52525b; }
+.pass { color: #15803d; font-weight: 600; }
+.fail { color: #b91c1c; font-weight: 600; }
+.sample p, .sample div, .sample details { margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Static cursor cascade test</h1>
+  <p>Generated CSS for <code>bold-arrow</code> (light) plus a typical site stylesheet loaded after it. Each row checks the computed cursor. Hover the samples to feel it.</p>
+  <p id="env"></p>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>#</th><th>Case</th><th>Sample</th><th>Expected</th><th>Computed</th><th></th></tr></thead>
+    <tbody>
+<tr data-expect="normal"><td>1</td><td>Paragraph text (I-beam lost: accepted tradeoff)</td><td class="sample"><p>Plain paragraph text</p></td><td class="exp">normal</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="normal"><td>2</td><td>Plain div</td><td class="sample"><div>Plain div</div></td><td class="exp">normal</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="normal"><td>3</td><td>contenteditable (I-beam lost: accepted tradeoff)</td><td class="sample"><div contenteditable="true">Editable</div></td><td class="exp">normal</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="normal"><td>4</td><td>Link without href</td><td class="sample"><a>anchor, no href</a></td><td class="exp">normal</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native"><td>5</td><td>Text input keeps I-beam</td><td class="sample"><input type="text" value="text input"></td><td class="exp">native</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native"><td>6</td><td>Textarea keeps I-beam</td><td class="sample"><textarea>textarea</textarea></td><td class="exp">native</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>7</td><td>Link</td><td class="sample"><a href="#x">link</a></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>8</td><td>Button (beats site reset button{cursor:pointer})</td><td class="sample"><button>button</button></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:not-allowed"><td>9</td><td>Disabled button keeps site not-allowed</td><td class="sample"><button disabled>disabled</button></td><td class="exp">native:not-allowed</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>10</td><td>role=button</td><td class="sample"><div role="button" tabindex="0">role=button</div></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:not-allowed"><td>11</td><td>role=button aria-disabled keeps not-allowed</td><td class="sample"><div role="button" aria-disabled="true">aria-disabled</div></td><td class="exp">native:not-allowed</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:not-allowed"><td>12</td><td>Link aria-disabled keeps not-allowed</td><td class="sample"><a href="#x" aria-disabled="true">disabled link</a></td><td class="exp">native:not-allowed</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>13</td><td>summary</td><td class="sample"><details><summary>summary</summary>body</details></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>14</td><td>label</td><td class="sample"><label>label</label></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>15</td><td>select</td><td class="sample"><select><option>select</option></select></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>16</td><td>checkbox</td><td class="sample"><input type="checkbox"></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native"><td>17</td><td>Disabled checkbox</td><td class="sample"><input type="checkbox" disabled></td><td class="exp">native</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>18</td><td>radio</td><td class="sample"><input type="radio"></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>19</td><td>submit input</td><td class="sample"><input type="submit" value="submit"></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>20</td><td>button input</td><td class="sample"><input type="button" value="input button"></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>21</td><td>data-cursor="hover" opt-in</td><td class="sample"><div data-cursor="hover">custom clickable</div></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:zoom-in"><td>22</td><td>Site zoom-in cursor survives</td><td class="sample"><div class="zoom">zoomable image</div></td><td class="exp">native:zoom-in</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:wait"><td>23</td><td>Site wait cursor survives</td><td class="sample"><div class="busy">loading…</div></td><td class="exp">native:wait</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="hover"><td>24</td><td>Link with site class cursor:help (documented tradeoff: hover wins)</td><td class="sample"><a href="#x" class="help-link">help link</a></td><td class="exp">hover</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:auto"><td>25</td><td>data-cursor="native" element</td><td class="sample"><div data-cursor="native" id="nat">native region</div></td><td class="exp">native:auto</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native:auto"><td>26</td><td>Text inside native region</td><td class="sample"><div data-cursor="native"><p>text in native region</p></div></td><td class="exp">native:auto</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native"><td>27</td><td>Link inside native region</td><td class="sample"><div data-cursor="native"><a href="#x">link in native region</a></div></td><td class="exp">native</td><td class="got"></td><td class="res"></td></tr>
+<tr data-expect="native"><td>28</td><td>Button inside native region</td><td class="sample"><div data-cursor="native"><button>button in native region</button></div></td><td class="exp">native</td><td class="got"></td><td class="res"></td></tr>
+    </tbody>
+  </table>
+</main>
+<script>
+(function () {
+  var mq = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference)').matches;
+  document.getElementById('env').textContent = navigator.userAgent + ' | safety media query matches: ' + mq;
+  if (!mq) document.getElementById('env').className = 'warn';
+
+  function kind(value) {
+    if (value.indexOf('-normal.svg') !== -1) return 'normal';
+    if (value.indexOf('-hover.svg') !== -1) return 'hover';
+    return 'native';
+  }
+  function check(expect, value) {
+    var k = kind(value);
+    if (expect.indexOf('native') === 0) {
+      if (k !== 'native') return false;
+      var kw = expect.split(':')[1];
+      return !kw || value === kw;
+    }
+    return k === expect;
+  }
+  var pass = 0, total = 0;
+  function record(row, value) {
+    var ok = check(row.dataset.expect, value);
+    total++; if (ok) pass++;
+    row.querySelector('.got').textContent = value.length > 70 ? value.replace(/url\("[^"]*\/([^"\/]+)"\)/, 'url($1)') : value;
+    var res = row.querySelector('.res');
+    res.textContent = ok ? 'PASS' : 'FAIL';
+    res.className = 'res ' + (ok ? 'pass' : 'fail');
+  }
+  document.querySelectorAll('tbody tr').forEach(function (row) {
+    var sample = row.querySelector('.sample');
+    var el = sample.querySelector('summary') || sample.querySelector('[data-cursor="native"] > *') || sample.firstElementChild;
+    record(row, getComputedStyle(el).cursor);
+  });
+
+  // Off switch: data-cursor="native" on <html> turns the cursor off everywhere.
+  var tb = document.querySelector('tbody');
+  function extra(label, expect, fn) {
+    var tr = document.createElement('tr');
+    tr.dataset.expect = expect;
+    tr.innerHTML = '<td>' + (total + 1) + '</td><td>' + label + '</td><td class="sample">(computed)</td><td class="exp">' + expect + '</td><td class="got"></td><td class="res"></td>';
+    tb.appendChild(tr);
+    record(tr, fn());
+  }
+  extra('&lt;html&gt; itself (body margin and space below short content)', 'normal', function () { return getComputedStyle(document.documentElement).cursor; });
+  document.documentElement.setAttribute('data-cursor', 'native');
+  var htmlOff = getComputedStyle(document.documentElement).cursor;
+  var bodyOff = getComputedStyle(document.body).cursor;
+  var linkOff = getComputedStyle(document.querySelector('a[href="#x"]')).cursor;
+  document.documentElement.removeAttribute('data-cursor');
+  extra('Off switch: &lt;html data-cursor="native"&gt; itself', 'native:auto', function () { return htmlOff; });
+  extra('Off switch: body with &lt;html data-cursor="native"&gt;', 'native:auto', function () { return bodyOff; });
+  extra('Off switch: link with &lt;html data-cursor="native"&gt;', 'native', function () { return linkOff; });
+  extra('Off switch removed: body is custom again', 'normal', function () { return getComputedStyle(document.body).cursor; });
+
+  var s = document.getElementById('summary');
+  s.textContent = (pass === total ? 'PASS ' : 'FAIL ') + pass + '/' + total;
+  s.className = pass === total ? 'pass' : 'fail';
+  document.title = 'Cascade Test: ' + pass + '/' + total;
+})();
+</script>
+</body>
+</html>
